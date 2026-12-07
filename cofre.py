@@ -93,13 +93,8 @@ def buscar_senha(caminho, chave, id_entrada):
     conexao.close()
 
     if linha is None:
-        raise ValueError("Senha não encontrada.")
+        raise ValueError("Entrada não encontrada.")
 
     senha = decryption(chave, linha[0])
 
     return senha
-
-
-
-
-if __name__ == "__main__":
