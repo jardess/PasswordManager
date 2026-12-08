@@ -33,6 +33,16 @@ def cmd_criar(args):
         print("Não foi possivel criar o cofre nesse caminho")
         sys.exit(1)
 
+def cmd_listar(args):
+    chave = abrir(args.caminho)
+    entradas = listar_entradas(args.caminho, chave)
+    
+    if len(entradas) != 0:
+        for id_entrada, site, usuario in entradas:
+            print(f"ID: {id_entrada} Site: {site} Usuário: {usuario}")
+    else:
+        print("Nenhuma entrada")
+
 def main():
     parser = argparse.ArgumentParser(description="Gerenciador de senhas")
     sub = parser.add_subparsers(dest="comando", required=True)
@@ -40,10 +50,15 @@ def main():
     p_criar = sub.add_parser("criar", help="cria um cofre novo")
     p_criar.add_argument("caminho")
 
+    p_listar = sub.add_parser("listar", help="lista as entradas de um cofre")
+    p_listar.add_argument("caminho")
+
     args = parser.parse_args()
 
     if args.comando == "criar":
         cmd_criar(args)
+    elif args.comando == "listar":
+        cmd_listar(args)
 
 
 def abrir(caminho):
