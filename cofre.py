@@ -33,6 +33,9 @@ def abrir_cofre(caminho, senha_mestra):
     linha = cursor.fetchone()
     conexao.close()
 
+    if linha is None:
+        raise sqlite3.DatabaseError("Arquivo não é um cofre valido.")
+
     salt = linha[0]
     verificacao = linha[1]
 
