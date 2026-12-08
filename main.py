@@ -14,7 +14,7 @@ def cmd_criar(args):
         print("A pasta não existe")
         sys.exit(1)
 
-    senha = getpass.getpass(prompt="Digite sua senha (minimo 8 caracteres): ", echo_char="*")
+    senha = getpass.getpass(prompt="Digite a senha mestra (minimo 8 caracteres): ", echo_char="*")
     if len(senha) >= 8:
         senha_conf = getpass.getpass("Confirme sua senha: ", echo_char="*")
         if senha_conf != senha:
@@ -43,6 +43,16 @@ def cmd_listar(args):
     else:
         print("Nenhuma entrada")
 
+def cmd_adicionar(args):
+    chave = abrir(args.caminho)
+    senha = getpass.getpass("Insira a senha da entrada: ", echo_char="*")
+    if not senha:
+        print("A senha está vazia.")
+        sys.exit(1)
+    adicionar_entrada(args.caminho, chave, args.site, args.usuario, senha)
+    print("Entrada adicionada")
+
+
 def main():
     parser = argparse.ArgumentParser(description="Gerenciador de senhas")
     sub = parser.add_subparsers(dest="comando", required=True)
@@ -53,12 +63,19 @@ def main():
     p_listar = sub.add_parser("listar", help="lista as entradas de um cofre")
     p_listar.add_argument("caminho")
 
+    p_adicionar = sub.add_parser("adicionar", help="adiciona entradas a um cofre")
+    p_adicionar.add_argument("caminho")
+    p_adicionar.add_argument("site")
+    p_adicionar.add_argument("usuario")
+
     args = parser.parse_args()
 
     if args.comando == "criar":
         cmd_criar(args)
     elif args.comando == "listar":
         cmd_listar(args)
+    elif args.comando == "adicionar":
+        cmd_adicionar(args)
 
 
 def abrir(caminho):
@@ -66,14 +83,14 @@ def abrir(caminho):
         print("O caminho não existe")
         sys.exit(1)
     
-    senha = getpass.getpass("Insira sua senha: ", echo_char="*")
+    senha = getpass.getpass("Insira a senha mestra: ", echo_char="*")
     try:
         chave = abrir_cofre(caminho, senha)
     except ValueError:
         print("Senha incorreta")
         sys.exit(1)
     except sqlite3.Error:
-        print("O arquivo não é valido")
+        print("O arquivo não é válido")
         sys.exit(1)
     return chave
 
