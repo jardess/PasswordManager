@@ -3,6 +3,7 @@ import sqlite3
 from crypto import generate_salt, derive_key, encryption, decryption
 from cryptography.exceptions import InvalidTag
 
+TEXTO_VERIFICACAO = "cofre1"
 
 def criar_cofre(caminho, senha_mestra):
     if os.path.exists(caminho):
@@ -11,7 +12,7 @@ def criar_cofre(caminho, senha_mestra):
     salt = generate_salt()
     chave = derive_key(senha_mestra, salt)
 
-    verificacao = encryption(chave, "teclado1")
+    verificacao = encryption(chave, TEXTO_VERIFICACAO)
 
     conexao = sqlite3.connect(caminho)
     cursor = conexao.cursor()
