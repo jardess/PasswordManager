@@ -52,6 +52,14 @@ def cmd_adicionar(args):
     adicionar_entrada(args.caminho, chave, args.site, args.usuario, senha)
     print("Entrada adicionada")
 
+def cmd_buscar(args):
+    chave = abrir(args.caminho)
+    try:
+        senha = buscar_senha(args.caminho, chave, args.id)
+    except ValueError:
+        print("Entrada não encontrada.")
+        sys.exit(1)
+    print(f"Senha: {senha}")
 
 def main():
     parser = argparse.ArgumentParser(description="Gerenciador de senhas")
@@ -68,6 +76,10 @@ def main():
     p_adicionar.add_argument("site")
     p_adicionar.add_argument("usuario")
 
+    p_buscar = sub.add_parser("buscar", help="busca uma senha")
+    p_buscar.add_argument("caminho")
+    p_buscar.add_argument("id", type=int)
+
     args = parser.parse_args()
 
     if args.comando == "criar":
@@ -76,6 +88,8 @@ def main():
         cmd_listar(args)
     elif args.comando == "adicionar":
         cmd_adicionar(args)
+    elif args.comando == "buscar":
+        cmd_buscar(args)
 
 
 def abrir(caminho):
