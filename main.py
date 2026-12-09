@@ -61,6 +61,29 @@ def cmd_buscar(args):
         sys.exit(1)
     print(f"Senha: {senha}")
 
+def cmd_remover(args):
+    chave = abrir(args.caminho)
+    entradas = listar_entradas(args.caminho, chave)
+    id_alvo = None
+    for id_entrada, site, usuario in entradas:
+        if id_entrada == args.id:
+            id_alvo = 1
+            break
+    if id_alvo is None:
+        print("Entrada não encontrada")
+        sys.exit(1)
+    else:
+        conf = input(f"Apagar entrada {args.id} ({site} | {usuario})? [s/n] ")
+        if conf.strip().lower() == "s":
+            try:
+                remover_entrada(args.caminho, args.id)
+                print("Entrada removida")
+            except ValueError:
+                print("Entrada não encontrada")
+                sys.exit(1)
+        else:
+            print("Operação cancelada")
+
 def main():
     parser = argparse.ArgumentParser(description="Gerenciador de senhas")
     sub = parser.add_subparsers(dest="comando", required=True)
@@ -80,6 +103,10 @@ def main():
     p_buscar.add_argument("caminho")
     p_buscar.add_argument("id", type=int)
 
+    p_remover = sub.add_parser("remover", help="remove uma entrada")
+    p_remover.add_argument("caminho")
+    p_remover.add_argument("id", type=int)
+
     args = parser.parse_args()
 
     if args.comando == "criar":
@@ -90,6 +117,8 @@ def main():
         cmd_adicionar(args)
     elif args.comando == "buscar":
         cmd_buscar(args)
+    elif args.comando == "remover":
+        cmd_remover(args)
 
 
 def abrir(caminho):
